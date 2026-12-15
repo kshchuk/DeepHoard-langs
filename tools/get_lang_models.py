@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Download the models of the languages other than Russian (--lang pl) and build their recognisers.
+"""Download the models of the languages other than Russian (--lang pl / de) and build their recognisers.
 
-    python tools/get_lang_models.py pl             # run with the python of the main environment
+    python tools/get_lang_models.py pl de          # run with the python of the main environment
 
 For each language:
   * the Kraken reader (the small CTC model that locates a surname), into <models>/kraken/;
@@ -12,8 +12,10 @@ For each language:
                    handwriting, print and typescript, 16th - 21st century
         recogniser meldynamics/polish-metrical-htr-experimental (Apache-2.0)
                    + slawa188/trocr-polish-latin-cursive-galicia-lora (Apache-2.0)
+    de  reader     dh-unibe/kraken-german-xix-v1 (University of Bern, MIT): German Kurrent, 19th century
+        recogniser dh-unibe/trocr-kurrent (University of Bern, MIT) + slawa188/trocr-kurrent-galicia-lora (MIT)
 
-Every file is pinned to a revision and checked against its SHA-256. About 2.5 GB for pl are
+Every file is pinned to a revision and checked against its SHA-256. About 2.5 GB for pl and 1.4 GB for de are
 downloaded; the recogniser folders take as much again. The downloaded base models are kept in the Hugging Face cache
 (delete them there after the merge if space is short).
 """
@@ -35,12 +37,19 @@ KRAKEN = {
     "pl": {"url": "https://zenodo.org/records/13788177/files/McCATMuS_nfd_nofix_V1.mlmodel?download=1",
            "file": "McCATMuS_nfd_nofix_V1.mlmodel",
            "sha256": "dfb911ba25fd11f93efc1b0c340957162981ecfdaac0ee1e26793d491f770244"},
+    "de": {"repo": "dh-unibe/kraken-german-xix-v1", "revision": "d407877b67e2ea79e4e69e53bcbebcbb75718135",
+           "file": "kraken-german-xix-v1.mlmodel",
+           "sha256": "7af3d4a0eb1a778c3b8c7f9bab86ed656a2eb235470f972193918db35fa2ece6"},
 }
 VERIFIER = {
     "pl": {"base": ("meldynamics/polish-metrical-htr-experimental", "3472a1eec9041143aff8218ba6950ea6d2d2a3f2",
                     "34b651452fc0f015b6b03a2faee50fb1b6d2c6595e5c542066fc3c7d6dd8ac01"),
            "lora": ("slawa188/trocr-polish-latin-cursive-galicia-lora", "dc29be3ee5e30ed5903011e171959f1d5801f3fb",
                     "acd4f81541b3ae52a0e7ae88452daddfec939333efde64cd115fbe42dac1e0be")},
+    "de": {"base": ("dh-unibe/trocr-kurrent", "2882072ac68f7aa09353a71092ebd5510f4b82cd",
+                    "7752d0843f90ff1933663eabd3182ac0b8f18f5e09edd23de0a3d96e76f42ddf"),
+           "lora": ("slawa188/trocr-kurrent-galicia-lora", "333b1b475a24e955053e34f81e498130b2324596",
+                    "98e9fd5d1ec009e5cdf253fcbe91906fb6c806135cc5d752e0eb03f3c43e88f5")},
 }
 BASE_FILES = ["config.json", "generation_config.json", "model.safetensors", "preprocessor_config.json",
               "processor_config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",

@@ -6,10 +6,12 @@ keyword pass and which case forms a surname takes.
     pl  Polish and Latin cursive of the 19th - 20th century (Galician civil and church records):
         reader = a Kraken CTC model (McCATMuS, Latin-script cursive), recogniser = a Polish TrOCR,
         data/weights_pl.json
+    de  German Kurrent of the 19th - 20th century:
+        reader = a Kraken CTC model (kraken-german-xix), recogniser = a Kurrent TrOCR, data/weights_de.json
 
 A Kraken reader runs in its own environment (.venv-kraken, requirements-kraken.txt) before the search, like the
 RF-DETR line detector, and leaves its per-line posteriors on disk (deephoard/kraken_post.py). The search then works
-on those posteriors exactly as on the CRNN's. Models for pl: python tools/get_lang_models.py pl.
+on those posteriors exactly as on the CRNN's. Models for pl / de: python tools/get_lang_models.py pl de.
 
 One search process searches one language: activate(code) is called once by search.main and sets the letter folding
 of the keyword pass and the word normalisation of profiles and traps.
@@ -42,6 +44,9 @@ def _group(*sets: str) -> dict[str, str]:
 # Polish diacritics on their base letters (the McCATMuS reader is NFD: its combining marks are dropped, so "ń" reads
 # as "n"); y / i and i / j are written and read interchangeably in Galician spellings of Ukrainian names.
 FOLD_PL = _group("aą", "cć", "eę", "lł", "nń", "oó", "sś", "zźż", "yij")
+# German: umlauts, long s and sharp s, i / j / y (one letter in Kurrent), u with its breve mark read as plain u; and
+# the Polish letters of Galician names written in German records
+FOLD_DE = _group("aäą", "cć", "eę", "lł", "nń", "oöó", "uüŭ", "sſßś", "zźż", "ijy")
 
 
 # ---------------------------------------------------------------- case forms
@@ -76,6 +81,24 @@ def _pl_forms(t: str) -> list[str]:
     return sorted(out)
 
 
+def _de_forms(t: str) -> list[str]:
+    """German forms: the name as written, the genitive (-s; -ens after s, x, z), the old feminine -in."""
+    out = {t}
+    out.add(t + ("ens" if t[-1] in "sxzß" else "s"))
+    if t[-1] not in "aeiouäöü":
+        out.add(t + "in")
+    return sorted(out)
+
+
+def _de_variants(t: str) -> list[str]:
+    """German renderings of a Polish spelling: cz -> tsch, sz -> sch, szcz -> schtsch, w -> w, y -> i."""
+    v = {t}
+    for a, b in (("szcz", "schtsch"), ("cz", "tsch"), ("sz", "sch"), ("ż", "sch"), ("rz", "rsch")):
+        v |= {x.replace(a, b) for x in v}
+    v |= {x.replace("y", "i") for x in v}
+    return sorted(v - {t})
+
+
 # ---------------------------------------------------------------- the language table
 
 @dataclass
@@ -103,6 +126,9 @@ LANGS = {
     "ru": Lang("ru", "Russian church cursive", "crnn", FOLD_RU, "а-яёѣіїѳѵ", bind=True),
     "pl": Lang("pl", "Polish and Latin cursive", "kraken", FOLD_PL, "a-ząćęłńóśźżäöüéáíúůčšřž",
                forms=_pl_forms, kraken_model=config.KRAKEN_PL, verifier=config.VERIFIER_PL, weights=config.WEIGHTS_PL),
+    "de": Lang("de", "German Kurrent", "kraken", FOLD_DE, "a-zäöüßſąćęłńóśźżŭ",
+               forms=_de_forms, variants=_de_variants, kraken_model=config.KRAKEN_DE, verifier=config.VERIFIER_DE,
+               weights=config.WEIGHTS_DE),
 }
 LANGS["ru"].verifier = config.E10
 LANGS["ru"].weights = config.WEIGHTS

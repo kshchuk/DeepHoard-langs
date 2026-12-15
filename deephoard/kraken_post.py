@@ -1,7 +1,7 @@
 """Per-line CTC posteriors of a Kraken recognition model, for the search of the languages other than Russian.
 
 Runs in the Kraken environment (.venv-kraken, requirements-kraken.txt), like segment_rfdetr.py runs in its own: the
-search starts it before the keyword pass (deephoard/search.py, --lang pl) and reads what it leaves on disk.
+search starts it before the keyword pass (deephoard/search.py, --lang pl / de) and reads what it leaves on disk.
 
 For every panel image of a boxes jsonl the same line crops are taken as deephoard.search.prepare takes for the CRNN
 (bbox +- 8 px; lines narrower than 60 px or lower than 4 px are skipped), read by the Kraken model, and the

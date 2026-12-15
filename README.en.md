@@ -44,7 +44,7 @@ you have an AI agent (Claude, Codex and others), you can hand the whole job to i
 - [Test results](#test-results)
 - [Speed](#speed)
 - [Command line](#command-line)
-- [Polish and Latin records](#polish-and-latin-records)
+- [Polish, Latin and German records](#polish-latin-and-german-records)
 - [Full documentation](docs/developers.md)
 
 ## What it can do
@@ -272,11 +272,12 @@ The output: `<surname>.html` (line crops, best first), `<surname>.jsonl` (ranked
 surnames from a file, your own line segmenter, `make`, scanning a whole library, the model weights and where to get
 them by hand, how it was trained and what did not work: [docs/developers.md](docs/developers.md).
 
-### Polish and Latin records
+### Polish, Latin and German records
 
-Parish books and documents of Galicia, Bukovina and the rest of Austria-Hungary are often written in Polish or
-Latin. For them there is `--lang pl` (Polish and Latin cursive): the same search, with a Kraken reader and a Polish
-large recogniser. Command line only for now. Setup, models and test results: [docs/languages.md](docs/languages.md).
+Parish books and documents of Galicia, Bukovina and the rest of Austria-Hungary are often written in Polish, Latin
+or German Kurrent. For them there are `--lang pl` (Polish and Latin cursive) and `--lang de` (German Kurrent): the
+same search, with a Kraken reader and a large recogniser of that language. Command line only for now. Setup, models
+and test results: [docs/languages.md](docs/languages.md).
 
 ## Author
 
@@ -295,9 +296,11 @@ send that text.
   copies; the architecture is that of Puigcerver (2017).
 - [RF-DETR](https://github.com/roboflow/rf-detr) by Roboflow (Apache 2.0).
 - [Kraken](https://kraken.re) (Apache-2.0), the line segmenter of the earlier stages of the project; now also the
-  reader of `--lang pl`.
+  reader of `--lang pl` / `de`.
 - Alix Chagué: the Kraken model [McCATMuS](https://doi.org/10.5281/zenodo.13788177) for Latin-script writing of the
   16th-21st century (CC BY 4.0).
+- Digital Humanities, University of Bern ([dh-unibe](https://huggingface.co/dh-unibe)): the Kurrent models
+  trocr-kurrent and kraken-german-xix-v1 (MIT) and the Swiss Federal Council minutes test set (CC BY 4.0).
 - [meldynamics](https://huggingface.co/meldynamics/polish-metrical-htr-experimental): the Polish parish-register
   reading model (Apache-2.0).
 - The YeniseiGovReports-HWR line dataset, used in fine-tuning.
@@ -311,7 +314,7 @@ send that text.
 - [petro-kiuppier](https://github.com/petro-kiuppier): found and fixed the FamilySearch download failure (error 302).
 - Dariia Vozna ([dariia_vozna](https://www.threads.com/@dariia_vozna)): the patch that the surnames for a single
   book grew from.
-- [kshchuk](https://github.com/kshchuk): search in Polish and Latin records (`--lang pl`).
+- [kshchuk](https://github.com/kshchuk): search in Polish, Latin and German records (`--lang pl` / `de`).
 - The full list is in the program too, on the Thanks tab.
 - Ideas were reviewed with several AI assistants during development.
 
