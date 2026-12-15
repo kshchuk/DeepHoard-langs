@@ -44,7 +44,7 @@ you have an AI agent (Claude, Codex and others), you can hand the whole job to i
 - [Test results](#test-results)
 - [Speed](#speed)
 - [Command line](#command-line)
-- [Polish, Latin and German records](#polish-latin-and-german-records)
+- [Polish, Latin, German Kurrent and Fraktur records](#polish-latin-german-kurrent-and-fraktur-records)
 - [Full documentation](docs/developers.md)
 
 ## What it can do
