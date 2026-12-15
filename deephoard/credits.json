@@ -46,9 +46,9 @@
    "nick": "kshchuk",
    "url": "https://github.com/kshchuk",
    "what": [
-    "Пошук у польських і латинських рукописах та в німецькому куренті (--lang pl / de): читачі Kraken і перевірка моделями, донавченими на галицьких документах.",
-    "Search in Polish and Latin handwriting and in German Kurrent (--lang pl / de): Kraken readers and verification by models fine-tuned on Galician documents.",
-    "Zoeken in Pools en Latijns handschrift en in Duits Kurrent (--lang pl / de): Kraken-lezers en controle door modellen die op Galicische documenten zijn bijgetraind."
+    "Пошук у польських і латинських рукописах, у німецькому куренті й фрактурі (--lang pl / de / frk): читачі Kraken і перевірка моделями, донавченими на галицьких документах.",
+    "Search in Polish and Latin handwriting, German Kurrent and Fraktur print (--lang pl / de / frk): Kraken readers and verification by models fine-tuned on Galician documents.",
+    "Zoeken in Pools en Latijns handschrift, Duits Kurrent en Fraktur-druk (--lang pl / de / frk): Kraken-lezers en controle door modellen die op Galicische documenten zijn bijgetraind."
    ]
   }
  ],
@@ -105,6 +105,33 @@
     "Моделі куренту trocr-kurrent і kraken-german-xix-v1 (MIT) та тестовий набір протоколів Федеральної ради Швейцарії (CC BY 4.0).",
     "The Kurrent models trocr-kurrent and kraken-german-xix-v1 (MIT) and the Swiss Federal Council minutes test set (CC BY 4.0).",
     "De Kurrent-modellen trocr-kurrent en kraken-german-xix-v1 (MIT) en de testset van de notulen van de Zwitserse Bondsraad (CC BY 4.0)."
+   ]
+  },
+  {
+   "name": "UB Mannheim",
+   "url": "https://doi.org/10.5281/zenodo.7933402",
+   "what": [
+    "Модель Kraken для фрактури, навчена на австрійських газетах (CC BY-SA 4.0): читач для --lang frk.",
+    "The Kraken Fraktur model trained on Austrian newspapers (CC BY-SA 4.0): the reader of --lang frk.",
+    "Het Kraken-model voor Fraktur, getraind op Oostenrijkse kranten (CC BY-SA 4.0): de lezer van --lang frk."
+   ]
+  },
+  {
+   "name": "Folio Kestrel",
+   "url": "https://huggingface.co/foliokestrel/folio-fraktur-line",
+   "what": [
+    "Модель рядків folio-fraktur-line (ваги CC BY-SA 4.0): перевірка знахідок для --lang frk.",
+    "The line model folio-fraktur-line (weights CC BY-SA 4.0): the verifier of --lang frk.",
+    "Het regelmodel folio-fraktur-line (gewichten CC BY-SA 4.0): de controle van --lang frk."
+   ]
+  },
+  {
+   "name": "GT4HistOCR",
+   "url": "https://doi.org/10.5281/zenodo.1344132",
+   "what": [
+    "Еталонні рядки фрактурних видань XIX ст. (U. Springmann, C. Reul, S. Dipper, J. Baiter; CC BY 4.0): тестовий набір для --lang frk.",
+    "Ground-truth lines of 19th-century Fraktur books (U. Springmann, C. Reul, S. Dipper, J. Baiter; CC BY 4.0): the test set of --lang frk.",
+    "Referentieregels uit Fraktur-boeken van de 19e eeuw (U. Springmann, C. Reul, S. Dipper, J. Baiter; CC BY 4.0): de testset van --lang frk."
    ]
   },
   {

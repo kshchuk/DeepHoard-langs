@@ -272,11 +272,12 @@ The output: `<surname>.html` (line crops, best first), `<surname>.jsonl` (ranked
 surnames from a file, your own line segmenter, `make`, scanning a whole library, the model weights and where to get
 them by hand, how it was trained and what did not work: [docs/developers.md](docs/developers.md).
 
-### Polish, Latin and German records
+### Polish, Latin, German Kurrent and Fraktur records
 
 Parish books and documents of Galicia, Bukovina and the rest of Austria-Hungary are often written in Polish, Latin
-or German Kurrent. For them there are `--lang pl` (Polish and Latin cursive) and `--lang de` (German Kurrent): the
-same search, with a Kraken reader and a large recogniser of that language. Command line only for now. Setup, models
+or German Kurrent, and newspapers, address books and printed forms are set in Fraktur. For them there are `--lang pl`
+(Polish and Latin cursive), `--lang de` (German Kurrent) and `--lang frk` (Fraktur print): the same search, with a
+Kraken reader and a verifying model for that script. Command line only for now. Setup, models
 and test results: [docs/languages.md](docs/languages.md).
 
 ## Author
@@ -296,11 +297,17 @@ send that text.
   copies; the architecture is that of Puigcerver (2017).
 - [RF-DETR](https://github.com/roboflow/rf-detr) by Roboflow (Apache 2.0).
 - [Kraken](https://kraken.re) (Apache-2.0), the line segmenter of the earlier stages of the project; now also the
-  reader of `--lang pl` / `de`.
+  reader of `--lang pl` / `de` / `frk`.
 - Alix Chagué: the Kraken model [McCATMuS](https://doi.org/10.5281/zenodo.13788177) for Latin-script writing of the
   16th-21st century (CC BY 4.0).
 - Digital Humanities, University of Bern ([dh-unibe](https://huggingface.co/dh-unibe)): the Kurrent models
   trocr-kurrent and kraken-german-xix-v1 (MIT) and the Swiss Federal Council minutes test set (CC BY 4.0).
+- Mannheim University Library (UB Mannheim): the Kraken Fraktur model
+  [austriannewspapers](https://doi.org/10.5281/zenodo.7933402) (CC BY-SA 4.0).
+- Folio Kestrel: the Fraktur line model [folio-fraktur-line](https://huggingface.co/foliokestrel/folio-fraktur-line)
+  (weights CC BY-SA 4.0), the verifier of `--lang frk`.
+- [GT4HistOCR](https://doi.org/10.5281/zenodo.1344132) (U. Springmann, C. Reul, S. Dipper, J. Baiter; CC BY 4.0):
+  the Fraktur test set.
 - [meldynamics](https://huggingface.co/meldynamics/polish-metrical-htr-experimental): the Polish parish-register
   reading model (Apache-2.0).
 - The YeniseiGovReports-HWR line dataset, used in fine-tuning.

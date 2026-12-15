@@ -263,11 +263,12 @@ docker run --rm -v deephoard:/deephoard -v /шлях/до/сканів:/scans -v
 `summary.txt`. Список прізвищ із файлу, власний сегментатор рядків, `make`, сканування цілої бібліотеки, ваги
 моделей і де їх узяти вручну, як навчали і що не спрацювало: [docs/developers.uk.md](docs/developers.uk.md).
 
-### Польські, латинські й німецькі записи
+### Польські, латинські, курентні й фрактурні записи
 
 Метричні книги й документи Галичини, Буковини та всієї Австро-Угорщини часто написані польською, латиною або
-німецьким курентом. Для них є `--lang pl` (польський і латинський скоропис) і `--lang de` (німецький курент): той
-самий пошук, але з читачем Kraken і великою моделлю цієї мови. Поки що лише з командного рядка. Встановлення, моделі й
+німецьким курентом, а газети, адресні книги й бланки надруковані фрактурою. Для них є `--lang pl` (польський і
+латинський скоропис), `--lang de` (німецький курент) і `--lang frk` (друкована фрактура): той самий пошук, але з
+читачем Kraken і моделлю перевірки цього письма. Поки що лише з командного рядка. Встановлення, моделі й
 результати на тестах: [docs/languages.uk.md](docs/languages.uk.md).
 
 ## Автор
@@ -287,11 +288,17 @@ docker run --rm -v deephoard:/deephoard -v /шлях/до/сканів:/scans -v
   `deephoard/crnn_model.py`; архітектура - Puigcerver (2017).
 - [RF-DETR](https://github.com/roboflow/rf-detr) від Roboflow (Apache 2.0).
 - [Kraken](https://kraken.re) (Apache-2.0), сегментатор рядків на ранніх етапах проєкту; тепер і читач для
-  `--lang pl` / `de`.
+  `--lang pl` / `de` / `frk`.
 - Alix Chagué: модель Kraken [McCATMuS](https://doi.org/10.5281/zenodo.13788177) для латинського письма
   XVI-XXI ст. (CC BY 4.0).
 - Цифрові гуманітарні науки Бернського університету ([dh-unibe](https://huggingface.co/dh-unibe)): моделі куренту
   trocr-kurrent і kraken-german-xix-v1 (MIT) і тестовий набір протоколів Федеральної ради Швейцарії (CC BY 4.0).
+- Університетська бібліотека Мангайма (UB Mannheim): модель Kraken для фрактури
+  [austriannewspapers](https://doi.org/10.5281/zenodo.7933402) (CC BY-SA 4.0).
+- Folio Kestrel: модель рядків фрактури [folio-fraktur-line](https://huggingface.co/foliokestrel/folio-fraktur-line)
+  (ваги CC BY-SA 4.0), перевірка для `--lang frk`.
+- [GT4HistOCR](https://doi.org/10.5281/zenodo.1344132) (U. Springmann, C. Reul, S. Dipper, J. Baiter; CC BY 4.0):
+  тестовий набір фрактури.
 - [meldynamics](https://huggingface.co/meldynamics/polish-metrical-htr-experimental): модель читання польських
   метричних книг (Apache-2.0).
 - Набір рядків YeniseiGovReports-HWR, використаний у донавчанні.

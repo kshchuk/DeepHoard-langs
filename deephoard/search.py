@@ -7,10 +7,12 @@
     python -m deephoard.search --queries q.txt --report-only  # rebuild the HTML/jsonl pages from saved runs
     python -m deephoard.search --lang pl --q Kowalczuk --pages <panels dir> --segmenter rfdetr   # Polish / Latin cursive
     python -m deephoard.search --lang de --q Kowaltschuk --pages <panels dir> --boxes <boxes.jsonl>  # German Kurrent
+    python -m deephoard.search --lang frk --q Kowaltschuk --pages <panels dir> --boxes <boxes.jsonl>  # German Fraktur print
 
-Languages (--lang, deephoard/langs.py): ru (default) is the search described below. pl and de use a Kraken CTC
+Languages (--lang, deephoard/langs.py): ru (default) is the search described below. pl, de and frk use a Kraken CTC
 model as the small reader (run first in the Kraken environment, deephoard/kraken_post.py) and a TrOCR of that
-language as the large recogniser; the record binding (v4) is Russian-only. Models: tools/get_lang_models.py.
+language as the large recogniser (frk: a second CTC reader, deephoard/ctc_verifier.py); the record binding (v4) is
+Russian-only. Models: tools/get_lang_models.py.
 
 How a page (= film frame, both half-pages) is scored for a surname (v3 part):
   1. every line of the frame (line boxes from --boxes / books.json, or found by RF-DETR) is read by the small CTC
@@ -209,8 +211,12 @@ class FastSearch:
         self.post_dir = None  # the current book's Kraken posteriors (set by main before run_book)
         self.prm = BP.load_params() if bind else None
         self._lps = None
-        from .engine import Engine  # e10 with bf16 weights; sets the per-process GPU memory fraction
-        self.eng = Engine(model_path=self.lang.verifier, max_frac=max_frac, dec_batch=192, need_mib=3000)
+        if self.lang.verifier_kind == "ctc":  # a CTC line reader (frk): no TrOCR reads Fraktur
+            from .ctc_verifier import CtcVerifier
+            self.eng = CtcVerifier(self.lang.verifier)
+        else:
+            from .engine import Engine  # e10 with bf16 weights; sets the per-process GPU memory fraction
+            self.eng = Engine(model_path=self.lang.verifier, max_frac=max_frac, dec_batch=192, need_mib=3000)
         self.new_forms, self.split = new_forms, split
         self.profiles = profiles or {}  # sn -> profile dict
         if self.kraken:
@@ -754,7 +760,7 @@ def main():
     ap.add_argument("--q", action="append", default=[], help="a surname (repeatable)")
     ap.add_argument("--lang", choices=tuple(langs.LANGS), default="ru",
                     help="script and language of the books: ru (default) Russian church cursive, pl Polish / Latin "
-                         "cursive, de German Kurrent (see deephoard/langs.py)")
+                         "cursive, de German Kurrent, frk German Fraktur print (see deephoard/langs.py)")
     ap.add_argument("--queries", type=Path, help="file with one surname per line (# comments)")
     ap.add_argument("--books", default="all", help="'all' or comma-separated book keys (film numbers) from books.json")
     ap.add_argument("--pages", type=Path, help="explicit folder of panel/frame images instead of books.json")

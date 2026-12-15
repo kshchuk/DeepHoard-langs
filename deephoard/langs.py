@@ -8,10 +8,13 @@ keyword pass and which case forms a surname takes.
         data/weights_pl.json
     de  German Kurrent of the 19th - 20th century:
         reader = a Kraken CTC model (kraken-german-xix), recogniser = a Kurrent TrOCR, data/weights_de.json
+    frk German Fraktur print of the 19th - 20th century (newspapers, gazettes, address books, printed forms):
+        reader = a Kraken CTC model (Austrian Newspapers), recogniser = a second, independent CTC line reader
+        (Folio Fraktur Line, deephoard/ctc_verifier.py: no public TrOCR reads Fraktur), data/weights_frk.json
 
 A Kraken reader runs in its own environment (.venv-kraken, requirements-kraken.txt) before the search, like the
 RF-DETR line detector, and leaves its per-line posteriors on disk (deephoard/kraken_post.py). The search then works
-on those posteriors exactly as on the CRNN's. Models for pl / de: python tools/get_lang_models.py pl de.
+on those posteriors exactly as on the CRNN's. Models: python tools/get_lang_models.py pl de frk.
 
 One search process searches one language: activate(code) is called once by search.main and sets the letter folding
 of the keyword pass and the word normalisation of profiles and traps.
@@ -112,6 +115,7 @@ class Lang:
     variants: Callable[[str], list[str]] = field(default=lambda t: [])
     kraken_model: Path | None = None
     verifier: Path | None = None
+    verifier_kind: str = "trocr"                  # "trocr" (engine.Engine) or "ctc" (ctc_verifier.CtcVerifier)
     weights: Path | None = None
     bind: bool = False                            # FamilySearch record binding (Russian films only)
 
@@ -129,6 +133,9 @@ LANGS = {
     "de": Lang("de", "German Kurrent", "kraken", FOLD_DE, "a-zäöüßſąćęłńóśźżŭ",
                forms=_de_forms, variants=_de_variants, kraken_model=config.KRAKEN_DE, verifier=config.VERIFIER_DE,
                weights=config.WEIGHTS_DE),
+    "frk": Lang("frk", "German Fraktur print", "kraken", FOLD_DE, "a-zäöüßſąćęłńóśźżŭ",
+                forms=_de_forms, variants=_de_variants, kraken_model=config.KRAKEN_FRK, verifier=config.VERIFIER_FRK,
+                verifier_kind="ctc", weights=config.WEIGHTS_FRK),
 }
 LANGS["ru"].verifier = config.E10
 LANGS["ru"].weights = config.WEIGHTS

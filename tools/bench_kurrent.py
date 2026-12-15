@@ -121,7 +121,7 @@ def score(a):
     pairs = json.loads((a.bench / "pairs.json").read_text(encoding="utf-8"))
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from deephoard.langs import LANGS
-    lang = LANGS["de"]
+    lang = LANGS[getattr(a, "lang", "de")]
     got = defaultdict(dict)
     for f in a.run.glob("*.jsonl"):
         if f.name.endswith(".listB.jsonl"):
@@ -166,6 +166,7 @@ def main():
     s.add_argument("--bench", type=Path, required=True)
     s.add_argument("--run", type=Path, required=True)
     s.add_argument("--weights", type=Path, default=None)
+    s.add_argument("--lang", default="de", help="whose weights hold the shipped thresholds (de; frk for bench_fraktur)")
     a = ap.parse_args()
     prepare(a) if a.cmd == "prepare" else score(a)
 

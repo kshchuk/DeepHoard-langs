@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Download the models of the languages other than Russian (--lang pl / de) and build their recognisers.
+"""Download the models of the languages other than Russian (--lang pl / de / frk) and build their recognisers.
 
-    python tools/get_lang_models.py pl de          # run with the python of the main environment
+    python tools/get_lang_models.py pl de frk         # run with the python of the main environment
 
 For each language:
   * the Kraken reader (the small CTC model that locates a surname), into <models>/kraken/;
@@ -14,8 +14,12 @@ For each language:
                    + slawa188/trocr-polish-latin-cursive-galicia-lora (Apache-2.0)
     de  reader     dh-unibe/kraken-german-xix-v1 (University of Bern, MIT): German Kurrent, 19th century
         recogniser dh-unibe/trocr-kurrent (University of Bern, MIT) + slawa188/trocr-kurrent-galicia-lora (MIT)
+    frk reader     austriannewspapers (UB Mannheim, CC BY-SA 4.0, doi:10.5281/zenodo.7933402): German Fraktur
+                   print of the 19th century, trained on Austrian newspapers
+        recogniser foliokestrel/folio-fraktur-line (weights CC BY-SA 4.0): a small CTC line reader trained on the
+                   DTA19 lines of GT4HistOCR, used as is (no TrOCR reads Fraktur; deephoard/ctc_verifier.py)
 
-Every file is pinned to a revision and checked against its SHA-256. About 2.5 GB for pl and 1.4 GB for de are
+Every file is pinned to a revision and checked against its SHA-256. About 2.5 GB for pl, 1.4 GB for de and 22 MB for frk are
 downloaded; the recogniser folders take as much again. The downloaded base models are kept in the Hugging Face cache
 (delete them there after the merge if space is short).
 """
@@ -40,6 +44,9 @@ KRAKEN = {
     "de": {"repo": "dh-unibe/kraken-german-xix-v1", "revision": "d407877b67e2ea79e4e69e53bcbebcbb75718135",
            "file": "kraken-german-xix-v1.mlmodel",
            "sha256": "7af3d4a0eb1a778c3b8c7f9bab86ed656a2eb235470f972193918db35fa2ece6"},
+    "frk": {"url": "https://zenodo.org/records/7933402/files/austriannewspapers.mlmodel?download=1",
+            "file": "austriannewspapers.mlmodel",
+            "sha256": "376a3aa7af40161913bfbf25a799943ca1497cb9360f2cc18e6f3ea0e7feb069"},
 }
 VERIFIER = {
     "pl": {"base": ("meldynamics/polish-metrical-htr-experimental", "3472a1eec9041143aff8218ba6950ea6d2d2a3f2",
@@ -50,6 +57,13 @@ VERIFIER = {
                     "7752d0843f90ff1933663eabd3182ac0b8f18f5e09edd23de0a3d96e76f42ddf"),
            "lora": ("slawa188/trocr-kurrent-galicia-lora", "333b1b475a24e955053e34f81e498130b2324596",
                     "98e9fd5d1ec009e5cdf253fcbe91906fb6c806135cc5d752e0eb03f3c43e88f5")},
+}
+CTC_VERIFIER = {  # a CTC line reader used as is: file -> SHA-256
+    "frk": ("foliokestrel/folio-fraktur-line", "c149237ad9a4d31adef5878f3d76e9dbaaa02aba",
+            {"model.safetensors": "e028929997020047c592aaa64c0b01808ee6e2288bb3627bcb77077ff67c23c4",
+             "config.json": "c621aeac838fe89e16d4d25c6e801a4afc4080ff352e188f59536ddeb8be8224",
+             "LICENSE": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+             "NOTICE.md": "015ac76f7d59752b53e32e9ba6689f3593a6b9de17393c47158d0289c4ed46f8"}),
 }
 BASE_FILES = ["config.json", "generation_config.json", "model.safetensors", "preprocessor_config.json",
               "processor_config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
@@ -143,7 +157,23 @@ def merge(base: Path, lora: Path, out: Path):
     print(f"merged {n} LoRA pairs (r={r}, alpha={alpha}) -> {out}")
 
 
+def get_ctc_verifier(lang: str):
+    repo, revision, files = CTC_VERIFIER[lang]
+    out = config.MODELS / f"verifier-{lang}"
+    if all((out / f).exists() and sha256(out / f) == s for f, s in files.items()):
+        print(f"[{lang}] recogniser {out}: already there")
+        return
+    from huggingface_hub import hf_hub_download
+    print(f"[{lang}] recogniser: {repo}")
+    out.mkdir(parents=True, exist_ok=True)
+    for f, s in files.items():
+        shutil.copy(hf_hub_download(repo, f, revision=revision), out / f)
+        check(out / f, s)
+
+
 def get_verifier(lang: str):
+    if lang in CTC_VERIFIER:
+        return get_ctc_verifier(lang)
     v = VERIFIER[lang]
     out = config.MODELS / f"verifier-{lang}"
     if (out / "merged_from.json").exists() and (out / "model.safetensors").exists():

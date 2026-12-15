@@ -3,7 +3,7 @@
 # DeepHoard for developers
 
 How the search works, what it scored on the tests, how to run it from the command line and how it was trained.
-Search in Polish, Latin and German records (`--lang pl` / `de`): [languages.md](languages.md).
+Search in Polish, Latin, German Kurrent and Fraktur records (`--lang pl` / `de` / `frk`): [languages.md](languages.md).
 
 ## Pipeline
 
